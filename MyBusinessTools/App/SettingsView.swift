@@ -1,0 +1,109 @@
+import SwiftUI
+
+/// Purchase status, scan settings, the app lock, and how privacy and security work.
+struct SettingsView: View {
+    @Environment(Store.self) private var store
+    @Environment(AppLock.self) private var lock
+    @AppStorage("scanQuality") private var qualityRaw = ScanQuality.standard.rawValue
+    @State private var showPaywall = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Business Tools Pro") {
+                    HStack {
+                        Text("Status")
+                        Spacer()
+                        Text(status).foregroundStyle(.secondary)
+                    }
+                    if store.access != .pro {
+                        Button(store.canStartTrial ? "Start 7-Day Free Trial" : "Buy Business Tools Pro") { showPaywall = true }
+                    }
+                    Button("Restore Purchases") { Task { await store.restore() } }
+                }
+
+                Section {
+                    if store.isPro {
+                        Picker("File Size", selection: $qualityRaw) {
+                            ForEach(ScanQuality.allCases) { Text($0.title).tag($0.rawValue) }
+                        }
+                    } else {
+                        Button { showPaywall = true } label: {
+                            HStack {
+                                Text("File Size").foregroundStyle(.primary)
+                                Spacer()
+                                Text("Standard").foregroundStyle(.secondary)
+                                Image(systemName: "lock.fill").foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Scanning")
+                } footer: {
+                    Text(store.isPro
+                         ? "\(ScanQuality(rawValue: qualityRaw)?.detail ?? "") New scans get a hidden text layer so they can be searched."
+                         : "Pro adds file size choices and makes scans searchable.")
+                }
+
+                Section {
+                    Toggle("Require \(lock.methodName)", isOn: Binding(get: { lock.isEnabled }, set: { lock.setEnabled($0) }))
+                } header: {
+                    Text("Security")
+                } footer: {
+                    Text("Locks Business Tools whenever you leave it and hides your documents in the app switcher.")
+                }
+
+                Section("Privacy") {
+                    info("iphone", "Scans are stored only on this iPhone, encrypted by iOS whenever it's locked. They aren't uploaded anywhere.")
+                    info("text.viewfinder", "Reading text from scans happens on the iPhone, not on a server.")
+                    info("antenna.radiowaves.left.and.right", "Nearby Chat connects phones directly. Messages and files are end-to-end encrypted and never saved.")
+                    info("chart.bar.xaxis", "No ads, no tracking and no analytics.")
+                }
+
+                Section {
+                    HStack {
+                        Text("Version")
+                        Spacer()
+                        Text(version).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .navigationTitle("Settings")
+            .sheet(isPresented: $showPaywall) { PaywallView() }
+            .alert("Purchase", isPresented: Binding(get: { store.errorMessage != nil && !showPaywall }, set: { if !$0 { store.errorMessage = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(store.errorMessage ?? "")
+            }
+            .alert("App Lock", isPresented: Binding(get: { lock.errorMessage != nil }, set: { if !$0 { lock.errorMessage = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(lock.errorMessage ?? "")
+            }
+        }
+    }
+
+    private func info(_ symbol: String, _ text: String) -> some View {
+        Label {
+            Text(text).font(.subheadline)
+        } icon: {
+            Image(systemName: symbol).foregroundStyle(.tint)
+        }
+    }
+
+    private var status: String {
+        switch store.access {
+        case .loading: "Checking…"
+        case .free: "Free"
+        case .trial: "Trial · \(store.trialDaysLeft ?? 0) day\(store.trialDaysLeft == 1 ? "" : "s") left"
+        case .trialEnded: "Trial ended"
+        case .pro: "Pro ✓"
+        }
+    }
+
+    private var version: String {
+        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        return "\(v) (\(b))"
+    }
+}

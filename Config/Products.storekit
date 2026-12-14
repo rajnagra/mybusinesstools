@@ -1,0 +1,45 @@
+{
+  "identifier" : "7A2C4E1F-3B5D-4F62-9C71-8E0A2D4B6C13",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "0.0",
+      "familyShareable" : false,
+      "internalID" : "6750000001",
+      "localizations" : [
+        {
+          "description" : "Try every Business Tools Pro feature free for 7 days. Afterwards Pro features lock unless you buy Pro.",
+          "displayName" : "7-Day Trial",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.thenagras.mybusinesstools.trial7",
+      "referenceName" : "7-Day Trial",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "6.99",
+      "familyShareable" : true,
+      "internalID" : "6750000002",
+      "localizations" : [
+        {
+          "description" : "Searchable PDFs, password protection, page editing and file size control, forever.",
+          "displayName" : "Business Tools Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.thenagras.mybusinesstools.pro",
+      "referenceName" : "Business Tools Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6750000000",
+    "_developerTeamID" : "GAE99JHMEN",
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 4, "minor" : 0 }
+}

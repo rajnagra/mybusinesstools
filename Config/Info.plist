@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Business Tools uses the camera to scan documents into PDFs. Scans stay on your iPhone.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Business Tools uses Face ID to lock your scanned documents.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Nearby Chat connects directly to phones near you over Wi-Fi and Bluetooth, with no server.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_mbt-chat._tcp</string>
+		<string>_mbt-chat._udp</string>
+	</array>
+</dict>
+</plist>
