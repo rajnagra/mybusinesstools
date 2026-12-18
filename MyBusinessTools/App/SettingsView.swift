@@ -55,6 +55,7 @@ struct SettingsView: View {
 
                 Section("Privacy") {
                     info("iphone", "Scans are stored only on this iPhone, encrypted by iOS whenever it's locked. They aren't uploaded anywhere.")
+                    info("dollarsign.circle", "Income, expenses and tax estimates are stored only on this iPhone, encrypted whenever it's locked, and worked out on the iPhone.")
                     info("text.viewfinder", "Reading text from scans happens on the iPhone, not on a server.")
                     info("antenna.radiowaves.left.and.right", "Nearby Chat connects phones directly. Messages and files are end-to-end encrypted and never saved.")
                     info("chart.bar.xaxis", "No ads, no tracking and no analytics.")

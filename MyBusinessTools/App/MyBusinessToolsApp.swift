@@ -4,6 +4,7 @@ import SwiftUI
 struct MyBusinessToolsApp: App {
     @State private var store = Store()
     @State private var library = ScanLibrary()
+    @State private var taxes = TaxBook()
     @State private var lock = AppLock()
     @Environment(\.scenePhase) private var phase
 
@@ -13,6 +14,7 @@ struct MyBusinessToolsApp: App {
                 .overlay { LockOverlay(phase: phase) }
                 .environment(store)
                 .environment(library)
+                .environment(taxes)
                 .environment(lock)
                 .onChange(of: phase, initial: true) { _, phase in
                     switch phase {
@@ -37,12 +39,15 @@ struct RootView: View {
             ScansView()
                 .tabItem { Label("Scans", systemImage: "doc.viewfinder") }
                 .tag(0)
+            TaxesView()
+                .tabItem { Label("Taxes", systemImage: "dollarsign.circle") }
+                .tag(1)
             NearbyChatView()
                 .tabItem { Label("Nearby Chat", systemImage: "bubble.left.and.bubble.right") }
-                .tag(1)
+                .tag(2)
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
-                .tag(2)
+                .tag(3)
         }
     }
 

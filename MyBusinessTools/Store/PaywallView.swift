@@ -2,12 +2,13 @@ import SwiftUI
 
 /// What Business Tools Pro includes, shown on the paywall and next to locked actions.
 enum ProFeature: CaseIterable, Identifiable {
-    case searchable, password, pages, quality
+    case taxes, searchable, password, pages, quality
 
     var id: Self { self }
 
     var title: String {
         switch self {
+        case .taxes: "Quarterly Tax Estimates"
         case .searchable: "Searchable Text"
         case .password: "Password-Protected PDFs"
         case .pages: "Edit & Combine Pages"
@@ -17,6 +18,7 @@ enum ProFeature: CaseIterable, Identifiable {
 
     var detail: String {
         switch self {
+        case .taxes: "See how much to set aside, what each quarterly payment should be and when it's due. Track payments and export a spreadsheet for your accountant."
         case .searchable: "Every scan gets a hidden text layer, so you can search your documents, find words inside a PDF, and copy text out."
         case .password: "Share a locked copy that can't be opened, printed or edited without the password you choose."
         case .pages: "Reorder, rotate and delete pages, and combine documents into one PDF."
@@ -26,6 +28,7 @@ enum ProFeature: CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
+        case .taxes: "dollarsign.circle.fill"
         case .searchable: "text.magnifyingglass"
         case .password: "lock.doc.fill"
         case .pages: "rectangle.stack.fill"
@@ -62,7 +65,7 @@ struct PaywallView: View {
                     .padding(16)
                     .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-                    Text("Scanning, your document library, sharing, Face ID lock and Nearby Chat are always free.")
+                    Text("Scanning, your document library, sharing, income and expense tracking, Face ID lock and Nearby Chat are always free.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
