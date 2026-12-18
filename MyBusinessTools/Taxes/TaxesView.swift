@@ -405,7 +405,12 @@ struct WriteOffsView: View {
                         }
                     }
                 } footer: {
-                    Text("Amounts are what you can deduct. Mileage uses the IRS business rate for the date of each trip. If you deduct mileage for a car, don't also deduct its gas and repairs.")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Amounts are what you can deduct. Mileage uses the IRS business rate for the date of each trip. If you deduct mileage for a car, don't also deduct its gas and repairs.")
+                        if !TaxYearRules.forYear(year).mileageAnnounced && book.miles(year) > 0 {
+                            Text("The IRS hasn't announced the \(String(year)) mileage rate yet, so mileage uses the last rate for now.")
+                        }
+                    }
                 }
                 Section {
                     HStack {

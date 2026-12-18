@@ -28,6 +28,8 @@ struct TaxYearRules {
     let qbiThreshold: [FilingStatus: Double]
     /// Business standard mileage rate, which can change mid-year.
     let mileageRates: [(from: DateComponents, rate: Double)]
+    /// False while the IRS hasn't announced the year's mileage rate and the last known rate stands in.
+    var mileageAnnounced = true
 
     func mileageRate(on date: Date) -> Double {
         let cal = Calendar(identifier: .gregorian)
@@ -58,7 +60,26 @@ struct TaxYearRules {
         ]
     )
 
-    static let known: [TaxYearRules] = [.y2026]
+    /// 2027 figures: IRS Rev. Proc. 2026-35 (brackets, standard deduction, § 199A thresholds) and
+    /// the SSA wage base. The 2027 mileage rate wasn't announced as of Dec 17, 2026, so the
+    /// late-2026 rate of 76¢ stands in until it is.
+    static let y2027 = TaxYearRules(
+        year: 2027,
+        standardDeduction: [.single: 16_600, .separate: 16_600, .joint: 33_200, .head: 24_925],
+        brackets: [
+            .single: [(12_800, 0.10), (52_025, 0.12), (109_125, 0.22), (208_325, 0.24), (264_550, 0.32), (661_375, 0.35), (.infinity, 0.37)],
+            .separate: [(12_800, 0.10), (52_025, 0.12), (109_125, 0.22), (208_325, 0.24), (264_550, 0.32), (396_825, 0.35), (.infinity, 0.37)],
+            .joint: [(25_600, 0.10), (104_050, 0.12), (218_250, 0.22), (416_650, 0.24), (529_100, 0.32), (793_650, 0.35), (.infinity, 0.37)],
+            .head: [(18_250, 0.10), (69_650, 0.12), (109_100, 0.22), (208_300, 0.24), (264_550, 0.32), (661_350, 0.35), (.infinity, 0.37)],
+        ],
+        socialSecurityWageBase: 192_300,
+        additionalMedicareThreshold: [.single: 200_000, .head: 200_000, .joint: 250_000, .separate: 125_000],
+        qbiThreshold: [.single: 208_300, .head: 208_300, .separate: 208_325, .joint: 416_600],
+        mileageRates: [(DateComponents(year: 2027, month: 1, day: 1), 0.76)],
+        mileageAnnounced: false
+    )
+
+    static let known: [TaxYearRules] = [.y2026, .y2027]
 
     static func forYear(_ year: Int) -> TaxYearRules {
         known.last { $0.year <= year } ?? known[0]

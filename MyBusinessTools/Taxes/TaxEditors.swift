@@ -122,7 +122,10 @@ struct TaxEntryEditor: View {
             return entry.category == .meals ? "Deductible: \(deductible.dollars) (business meals are 50% deductible)." : "Deductible: \(deductible.dollars)."
         case .mileage:
             let rate = rules.mileageRate(on: entry.date)
-            return "Deductible: \((amount * rate).dollars) at the IRS rate of \((rate * 100).formatted(.number.precision(.fractionLength(0...1))))¢ a mile."
+            let cents = (rate * 100).formatted(.number.precision(.fractionLength(0...1)))
+            return rules.mileageAnnounced
+                ? "Deductible: \((amount * rate).dollars) at the IRS rate of \(cents)¢ a mile."
+                : "Deductible: about \((amount * rate).dollars). The IRS hasn't announced the \(String(rules.year)) mileage rate yet, so this uses the last rate, \(cents)¢ a mile, and will update when the app does."
         }
     }
 }
