@@ -83,7 +83,7 @@ struct TaxesView: View {
             }
             .sheet(item: $sheet) { sheet in
                 switch sheet {
-                case .entry(let entry): TaxEntryEditor(entry: entry)
+                case .entry(let entry): EntryEditor(entry: entry)
                 case .payment(let payment): TaxPaymentEditor(payment: payment)
                 case .paywall: PaywallView()
                 }
@@ -295,6 +295,15 @@ struct TaxesView: View {
     }
 }
 
+/// Opens the right editor for a record.
+struct EntryEditor: View {
+    let entry: TaxEntry
+
+    var body: some View {
+        if entry.kind == .mileage { TripEditor(entry: entry) } else { TaxEntryEditor(entry: entry) }
+    }
+}
+
 struct TaxEntryRow: View {
     let entry: TaxEntry
 
@@ -307,6 +316,7 @@ struct TaxEntryRow: View {
                 Text(title).lineLimit(1)
                 HStack(spacing: 4) {
                     Text(entry.date.formatted(.dateTime.month(.abbreviated).day()))
+                    if entry.isReimbursed == true { Text("· Reimbursed") }
                     if entry.receiptID != nil { Image(systemName: "paperclip") }
                 }
                 .font(.caption)
@@ -320,11 +330,12 @@ struct TaxEntryRow: View {
     }
 
     private var title: String {
+        if let merchant = entry.merchant, !merchant.isEmpty { return merchant }
         if !entry.note.isEmpty { return entry.note }
         switch entry.kind {
         case .income: return "Income"
         case .expense: return entry.category.title
-        case .mileage: return "Business miles"
+        case .mileage: return entry.trip?.summary ?? "Business miles"
         }
     }
 
@@ -349,7 +360,7 @@ struct TaxRecordsView: View {
         let cal = Calendar(identifier: .gregorian)
         let q = query.trimmingCharacters(in: .whitespaces)
         let list = book.entries(in: year).filter {
-            q.isEmpty || $0.note.localizedCaseInsensitiveContains(q) || ($0.kind == .expense && $0.category.title.localizedCaseInsensitiveContains(q))
+            q.isEmpty || $0.note.localizedCaseInsensitiveContains(q) || ($0.merchant?.localizedCaseInsensitiveContains(q) ?? false) || ($0.trip?.summary.localizedCaseInsensitiveContains(q) ?? false) || ($0.kind == .expense && $0.category.title.localizedCaseInsensitiveContains(q))
         }
         let groups = Dictionary(grouping: list) { cal.date(from: cal.dateComponents([.year, .month], from: $0.date))! }
         return groups.keys.sorted(by: >).map { ($0, groups[$0]!) }
@@ -369,7 +380,7 @@ struct TaxRecordsView: View {
         }
         .navigationTitle("\(String(year)) Records")
         .searchable(text: $query)
-        .sheet(item: $editing) { TaxEntryEditor(entry: $0) }
+        .sheet(item: $editing) { EntryEditor(entry: $0) }
     }
 }
 
@@ -406,7 +417,7 @@ struct WriteOffsView: View {
                     }
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Amounts are what you can deduct. Mileage uses the IRS business rate for the date of each trip. If you deduct mileage for a car, don't also deduct its gas and repairs.")
+                        Text("Amounts are what you can deduct. Mileage uses the IRS business rate for the date of each trip. If you deduct mileage for a car, don't also deduct its gas and repairs. Reimbursed trips and expenses aren't included.")
                         if !TaxYearRules.forYear(year).mileageAnnounced && book.miles(year) > 0 {
                             Text("The IRS hasn't announced the \(String(year)) mileage rate yet, so mileage uses the last rate for now.")
                         }

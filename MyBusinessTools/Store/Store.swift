@@ -4,7 +4,7 @@ import StoreKit
 
 /// What the user has unlocked.
 ///
-/// The app is free to download. "Business Tools Pro" is a one-time purchase. Before buying, a user can
+/// The app is free to download. "My Business Tools Pro" is a one-time purchase. Before buying, a user can
 /// start a free 7-day trial, which is a $0 one-time purchase (Apple's approved way to offer trials
 /// in apps without subscriptions, App Review Guideline 3.1.1). Because the trial is a real
 /// purchase, its start date is tied to the Apple ID: deleting and reinstalling doesn't reset it,

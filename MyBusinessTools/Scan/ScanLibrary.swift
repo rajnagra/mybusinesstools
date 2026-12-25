@@ -159,19 +159,30 @@ final class ScanLibrary {
     /// Testing aid: `-demoScans YES` adds sample documents (simulators have no document camera).
     private func addDemoScans() async {
         guard docs.isEmpty else { return }
-        let samples: [(String, [String], TimeInterval)] = [
-            ("INVOICE #1042", ["Northwind Supply Co.", "Bill to: Harbor Design LLC", "Office chairs (4)   $1,196.00",
-                              "Standing desk (2)   $1,380.00", "Total due   $2,576.00", "Due by January 15"], -3600),
-            ("Lease Agreement", ["This lease is made between", "Maple Street Properties and Harbor Design LLC",
-                                 "for Suite 210, 48 Maple Street.", "Term: 24 months", "Monthly rent: $3,250"], -86_400 * 2),
-            ("Expense Receipt", ["Blue Bottle Cafe", "Client meeting", "2 Lattes   $11.50", "Pastries   $8.25",
-                                 "Total   $19.75", "Paid by card ending 4821"], -86_400 * 5),
-            ("Meeting Notes", ["Q1 planning", "Launch dates confirmed", "Budget review on Friday",
-                               "Action items: send proposal, book venue"], -86_400 * 9),
+        // Everything here is made up. "\t" puts what follows at the right edge.
+        let samples: [(String, [[String]], TimeInterval)] = [
+            ("Invoice 1042", [["Cedar & Pine Supply", "Bill to: Harbor Design LLC", "", "Office chairs (4)\t$1,196.00",
+                               "Standing desks (2)\t$1,380.00", "Desk lamps (3)\t$147.00", "Delivery\t$85.00", "",
+                               "Total due\t$2,808.00", "", "Due by January 15"]], -3600),
+            ("Lease Agreement", [
+                ["Maple Street Properties (Landlord)", "Harbor Design LLC (Tenant)", "", "1. Premises",
+                 "Suite 210, 48 Maple Street", "", "2. Term", "24 months, starting February 1", "", "3. Rent", "$3,250 per month, due on the 1st"],
+                ["4. Security Deposit", "One month's rent, returned within 30 days", "", "5. Utilities", "Water and trash are included.",
+                 "Tenant pays electricity and internet.", "", "6. Parking", "Two reserved spaces"],
+                ["7. Repairs", "Landlord maintains the roof and heating.", "", "8. Renewal", "Either party gives 60 days' notice.", "",
+                 "Signed", "", "Landlord  ______________________", "", "Tenant  ________________________"],
+            ], -86_400 * 2),
+            ("Client Lunch Receipt", [["Corner Table Kitchen", "Lunch with Fern & Co", "", "Soup and salad (2)\t$31.00", "Grilled sandwich\t$14.50",
+                                       "Iced tea (3)\t$10.50", "Tax\t$4.76", "Tip\t$11.00", "", "Total\t$71.76"]], -86_400 * 5),
+            ("Signed Proposal", [["Website redesign for Lopez Bakery", "", "Design and build\t$5,200.00", "Photography\t$800.00", "Training\t$500.00", "",
+                                  "Total\t$6,500.00", "", "Approved by M. Lopez"], ["Timeline", "", "Week 1\tKickoff and sitemap", "Weeks 2-3\tDesign",
+                                  "Weeks 4-6\tBuild", "Week 7\tLaunch"]], -86_400 * 9),
+            ("Insurance Certificate", [["Certificate of Liability Insurance", "", "Insured\tHarbor Design LLC", "Each occurrence\t$1,000,000",
+                                        "General aggregate\t$2,000,000", "Expires\tNovember 30, 2027"]], -86_400 * 14),
         ]
-        for (title, lines, age) in samples {
-            let image = Self.demoPage(title: title, lines: lines)
-            let data = await PDFBuilder.makePDF(from: [image], quality: .standard, searchable: true)
+        for (title, pages, age) in samples {
+            let images = pages.enumerated().map { Self.demoPage(title: $0.offset == 0 ? title : "\(title), page \($0.offset + 1)", lines: $0.element) }
+            let data = await PDFBuilder.makePDF(from: images, quality: .standard, searchable: true)
             add(data, name: title, date: Date().addingTimeInterval(age))
         }
         docs.sort { $0.created > $1.created }
@@ -192,8 +203,14 @@ final class ScanLibrary {
             UIRectFill(CGRect(x: 110, y: 240, width: 1055, height: 4))
             let body = UIFont.systemFont(ofSize: 38)
             for (i, line) in lines.enumerated() {
-                (line as NSString).draw(at: CGPoint(x: 110, y: 300 + CGFloat(i) * 70),
-                                        withAttributes: [.font: body, .foregroundColor: UIColor.darkGray])
+                let parts = line.components(separatedBy: "\t")
+                let attributes: [NSAttributedString.Key: Any] = [.font: body, .foregroundColor: UIColor.darkGray]
+                let y = 300 + CGFloat(i) * 80
+                (parts[0] as NSString).draw(at: CGPoint(x: 110, y: y), withAttributes: attributes)
+                if parts.count > 1 {
+                    let width = (parts[1] as NSString).size(withAttributes: attributes).width
+                    (parts[1] as NSString).draw(at: CGPoint(x: 1165 - width, y: y), withAttributes: attributes)
+                }
             }
         }.cgImage!
     }

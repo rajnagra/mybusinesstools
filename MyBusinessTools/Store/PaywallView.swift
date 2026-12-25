@@ -1,14 +1,15 @@
 import SwiftUI
 
-/// What Business Tools Pro includes, shown on the paywall and next to locked actions.
+/// What My Business Tools Pro includes, shown on the paywall and next to locked actions.
 enum ProFeature: CaseIterable, Identifiable {
-    case taxes, searchable, password, pages, quality
+    case taxes, reports, searchable, password, pages, quality
 
     var id: Self { self }
 
     var title: String {
         switch self {
         case .taxes: "Quarterly Tax Estimates"
+        case .reports: "Expense & Mileage Reports"
         case .searchable: "Searchable Text"
         case .password: "Password-Protected PDFs"
         case .pages: "Edit & Combine Pages"
@@ -19,6 +20,7 @@ enum ProFeature: CaseIterable, Identifiable {
     var detail: String {
         switch self {
         case .taxes: "See how much to set aside, what each quarterly payment should be and when it's due. Track payments and export a spreadsheet for your accountant."
+        case .reports: "Export or email one report with your expenses, receipts and trips, as a PDF or Excel file."
         case .searchable: "Every scan gets a hidden text layer, so you can search your documents, find words inside a PDF, and copy text out."
         case .password: "Share a locked copy that can't be opened, printed or edited without the password you choose."
         case .pages: "Reorder, rotate and delete pages, and combine documents into one PDF."
@@ -29,6 +31,7 @@ enum ProFeature: CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .taxes: "dollarsign.circle.fill"
+        case .reports: "list.clipboard.fill"
         case .searchable: "text.magnifyingglass"
         case .password: "lock.doc.fill"
         case .pages: "rectangle.stack.fill"
@@ -37,7 +40,7 @@ enum ProFeature: CaseIterable, Identifiable {
     }
 }
 
-/// Start the free trial or buy Business Tools Pro.
+/// Start the free trial or buy My Business Tools Pro.
 struct PaywallView: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -65,18 +68,27 @@ struct PaywallView: View {
                     .padding(16)
                     .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-                    Text("Scanning, your document library, sharing, income and expense tracking, Face ID lock and Nearby Chat are always free.")
+                    Text("Scanning, your document library, receipts, income, expense and mileage tracking, and Face ID lock are always free.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
 
                     if !store.purchasesAllowed { blockedNotice }
-                    buttons
                     fineprint
+                    Button("Restore Purchases") { Task { await store.restore() } }
+                        .font(.subheadline)
+                        .disabled(store.isPurchasing)
                 }
                 .padding(20)
             }
-            .navigationTitle("Business Tools Pro")
+            // Pinned, so they're on screen however long the feature list is.
+            .safeAreaInset(edge: .bottom) {
+                buttons
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .background(.bar)
+            }
+            .navigationTitle("My Business Tools Pro")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
@@ -125,13 +137,13 @@ struct PaywallView: View {
         switch store.access {
         case .trialEnded: "Your free trial has ended"
         case .trial: "You're on the free trial"
-        default: "Unlock Business Tools Pro"
+        default: "Unlock My Business Tools Pro"
         }
     }
 
     private var subheadline: String {
         switch store.access {
-        case .trialEnded: "Buy Business Tools Pro once to keep using every tool. No subscription."
+        case .trialEnded: "Buy My Business Tools Pro once to keep using every tool. No subscription."
         case .trial: "\(store.trialDaysLeft ?? 0) day\(store.trialDaysLeft == 1 ? "" : "s") left. Buy now to keep Pro when it ends."
         default: "Try everything free for 7 days, then buy once to keep it. No subscription."
         }
@@ -157,24 +169,20 @@ struct PaywallView: View {
             Button {
                 Task { await store.buyPro() }
             } label: {
-                Text(store.products[Store.proID] == nil ? "Buy Business Tools Pro" : "Buy Business Tools Pro · \(store.proPrice)")
+                Text(store.products[Store.proID] == nil ? "Buy My Business Tools Pro" : "Buy My Business Tools Pro · \(store.proPrice)")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }
             .buttonStyle(store.canStartTrial ? AnyPrimitiveButtonStyle(.bordered) : AnyPrimitiveButtonStyle(.borderedProminent))
             .disabled(!store.purchasesAllowed)
-
-            Button("Restore Purchases") { Task { await store.restore() } }
-                .font(.subheadline)
-                .padding(.top, 4)
         }
         .disabled(store.isPurchasing)
         .overlay { if store.isPurchasing { ProgressView() } }
     }
 
     private var fineprint: some View {
-        Text("The 7-day trial is free and doesn't renew. When it ends, Pro features lock until you buy Business Tools Pro, a one-time purchase that's yours on all your devices.")
+        Text("The 7-day trial is free and doesn't renew. When it ends, Pro features lock until you buy My Business Tools Pro, a one-time purchase that's yours on all your devices.")
             .font(.caption)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
@@ -229,7 +237,7 @@ struct ProGate<Content: View>: View {
             Button {
                 showPaywall = true
             } label: {
-                Text(store.canStartTrial ? "Try Free for 7 Days" : "Unlock with Business Tools Pro")
+                Text(store.canStartTrial ? "Try Free for 7 Days" : "Unlock with My Business Tools Pro")
                     .font(.headline)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)

@@ -125,8 +125,35 @@ final class ChatRoom {
             items = [system("\(connection.myName) opened the room")]
             connection.onGuestsChanged = { [weak self] in self?.startHandshakes() }
             connection.onGuestLeft = { [weak self] peer in self?.guestLeft(peer) }
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "demoChat") { addDemoChat() }
+            #endif
         }
     }
+
+    #if DEBUG
+    /// Testing aid: `-demoChat YES` fills a hosted room with a made-up conversation for screenshots.
+    private func addDemoChat() {
+        let start = Calendar.current.date(bySettingHour: 9, minute: 34, second: 0, of: .now) ?? .now
+        func item(_ minute: Double, _ id: String, _ name: String, _ text: String, _ reactions: [String: [String]] = [:], file: Int? = nil) -> ChatItem {
+            ChatItem(id: UUID(), kind: file == nil ? .message : .file, senderID: id, senderName: name, text: text,
+                     date: start.addingTimeInterval(minute * 60), reactions: reactions, fileSize: file)
+        }
+        let me = connection.myName
+        members += [ChatMember(id: "demo-priya", name: "Priya"), ChatMember(id: "demo-marcus", name: "Marcus")]
+        items += [
+            system("Priya joined"), system("Marcus joined"),
+            item(0, "demo-priya", "Priya", "We're set up at the front table. Wi-Fi is down in the whole building."),
+            item(1, myID, me, "No problem, this works without it."),
+            item(2, "demo-marcus", "Marcus", "Can you send me the lease before we meet the landlord?"),
+            item(3, myID, me, "Lease Agreement.pdf", ["👍": ["demo-marcus"]], file: 412_000),
+            item(4, "demo-marcus", "Marcus", "Got it. Rent and parking look right."),
+            item(5, "demo-priya", "Priya", "I'll ask about the renewal notice.", ["✅": [myID, "demo-marcus"]]),
+            item(6, myID, me, "Great. See you both at 10."),
+        ]
+        for item in items where item.kind == .file { files[item.id] = Data(count: item.fileSize ?? 0) }
+    }
+    #endif
 
     // MARK: - What this phone sees
 

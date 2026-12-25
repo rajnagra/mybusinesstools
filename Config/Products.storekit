@@ -8,7 +8,7 @@
       "internalID" : "6750000001",
       "localizations" : [
         {
-          "description" : "Try every Business Tools Pro feature free for 7 days. Afterwards Pro features lock unless you buy Pro.",
+          "description" : "Try every My Business Tools Pro feature free for 7 days. Afterwards Pro features lock unless you buy Pro.",
           "displayName" : "7-Day Trial",
           "locale" : "en_US"
         }
@@ -24,12 +24,12 @@
       "localizations" : [
         {
           "description" : "Searchable PDFs, password protection, page editing and file size control, forever.",
-          "displayName" : "Business Tools Pro",
+          "displayName" : "My Business Tools Pro",
           "locale" : "en_US"
         }
       ],
       "productID" : "com.thenagras.mybusinesstools.pro",
-      "referenceName" : "Business Tools Pro",
+      "referenceName" : "My Business Tools Pro",
       "type" : "NonConsumable"
     }
   ],

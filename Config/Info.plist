@@ -5,15 +5,15 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Business Tools uses the camera to scan documents into PDFs. Scans stay on your iPhone.</string>
+	<string>My Business Tools uses the camera to scan documents into PDFs. Scans stay on your iPhone.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Business Tools uses Face ID to lock your scanned documents.</string>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>Nearby Chat connects directly to phones near you over Wi-Fi and Bluetooth, with no server.</string>
-	<key>NSBonjourServices</key>
-	<array>
-		<string>_mbt-chat._tcp</string>
-		<string>_mbt-chat._udp</string>
-	</array>
+	<string>My Business Tools uses Face ID to lock your scanned documents.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>My Business Tools uses your location to tag where a business trip starts and ends and to find places near you. It's never used in the background.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>TagTrip</key>
+		<string>Your exact location is needed to tag the address where a trip starts or ends.</string>
+	</dict>
 </dict>
 </plist>

@@ -10,14 +10,14 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Business Tools Pro") {
+                Section("My Business Tools Pro") {
                     HStack {
                         Text("Status")
                         Spacer()
                         Text(status).foregroundStyle(.secondary)
                     }
                     if store.access != .pro {
-                        Button(store.canStartTrial ? "Start 7-Day Free Trial" : "Buy Business Tools Pro") { showPaywall = true }
+                        Button(store.canStartTrial ? "Start 7-Day Free Trial" : "Buy My Business Tools Pro") { showPaywall = true }
                     }
                     Button("Restore Purchases") { Task { await store.restore() } }
                 }
@@ -50,14 +50,14 @@ struct SettingsView: View {
                 } header: {
                     Text("Security")
                 } footer: {
-                    Text("Locks Business Tools whenever you leave it and hides your documents in the app switcher.")
+                    Text("Locks My Business Tools whenever you leave it and hides your documents in the app switcher.")
                 }
 
                 Section("Privacy") {
                     info("iphone", "Scans are stored only on this iPhone, encrypted by iOS whenever it's locked. They aren't uploaded anywhere.")
-                    info("dollarsign.circle", "Income, expenses and tax estimates are stored only on this iPhone, encrypted whenever it's locked, and worked out on the iPhone.")
+                    info("dollarsign.circle", "Income, expenses, mileage and tax estimates are stored only on this iPhone, encrypted whenever it's locked, and worked out on the iPhone.")
                     info("text.viewfinder", "Reading text from scans happens on the iPhone, not on a server.")
-                    info("antenna.radiowaves.left.and.right", "Nearby Chat connects phones directly. Messages and files are end-to-end encrypted and never saved.")
+                    info("map", "Trips are stored only on this iPhone. Your location is used only while you're tagging or choosing a place, never in the background. Addresses, maps and driving distances come from Apple Maps, which is sent the places you look up.")
                     info("chart.bar.xaxis", "No ads, no tracking and no analytics.")
                 }
 

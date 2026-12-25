@@ -236,7 +236,7 @@ struct NearbyChatView: View {
                     VStack(spacing: 6) {
                         Text("Couldn't use Nearby Chat.").font(.headline)
                         Text(message).font(.footnote).foregroundStyle(.secondary)
-                        Text("Check that Local Network access is on for Business Tools in Settings › Privacy & Security › Local Network.")
+                        Text("Check that Local Network access is on for My Business Tools in Settings › Privacy & Security › Local Network.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                     .multilineTextAlignment(.center)

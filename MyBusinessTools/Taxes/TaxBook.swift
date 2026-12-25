@@ -90,17 +90,42 @@ struct TaxEntry: Codable, Identifiable, Hashable {
     var note = ""
     /// A scan in the Scans library kept as the receipt.
     var receiptID: UUID?
+    /// Where a mileage record started and ended. Older records only have miles and a note.
+    var trip: Trip?
+    /// Who an expense was paid to.
+    var merchant: String?
+    /// True when someone pays the user back for this expense or trip, so it isn't a write-off.
+    var isReimbursed: Bool?
+    /// Dollars a mile agreed with whoever pays the user back. Nil uses the IRS rate.
+    var customRate: Double?
 
     var year: Int { Calendar(identifier: .gregorian).component(.year, from: date) }
 
     /// What this entry takes off profit.
     func deduction(_ rules: TaxYearRules) -> Double {
-        switch kind {
+        if isReimbursed == true { return 0 }
+        return switch kind {
         case .income: 0
         case .expense: amount * category.deductibleShare
         case .mileage: amount * rules.mileageRate(on: date)
         }
     }
+
+    var useTitle: String { isReimbursed == true ? "Reimbursement" : "Tax write-off" }
+
+    static func receiptName(merchant: String?, date: Date) -> String {
+        let day = date.formatted(.dateTime.month(.abbreviated).day().year())
+        return merchant.flatMap { $0.isEmpty ? nil : "\($0) receipt, \(day)" } ?? "Receipt, \(day)"
+    }
+
+    /// Dollars a mile for a mileage record.
+    var mileageRate: Double {
+        (isReimbursed == true ? customRate : nil) ?? TaxYearRules.forYear(year).mileageRate(on: date)
+    }
+
+    /// What a mileage record is worth, to the cent. The nudge makes exact half cents round up, as
+    /// Excel does, though binary fractions store some of them a hair low (43.8 mi × 72.5¢ = $31.755).
+    var mileageValue: Double { (amount * mileageRate * 100 + 1e-6).rounded() / 100 }
 }
 
 /// One line of the write-offs summary.
@@ -128,12 +153,15 @@ final class TaxBook {
     private(set) var entries: [TaxEntry] = []
     private(set) var payments: [TaxPayment] = []
     var profile = TaxProfile() { didSet { if profile != oldValue { save() } } }
+    /// A trip that's been started but not finished.
+    private(set) var tripUnderway: StartedTrip?
     var lastError: String?
 
     private struct Saved: Codable {
         var entries: [TaxEntry]
         var payments: [TaxPayment]
         var profile: TaxProfile
+        var tripUnderway: StartedTrip?
     }
 
     @ObservationIgnored private let fileURL: URL
@@ -182,7 +210,7 @@ final class TaxBook {
         let rules = TaxYearRules.forYear(year)
         var totals: [ExpenseCategory: Double] = [:]
         var mileage = 0.0
-        for e in entries where e.year == year {
+        for e in entries where e.year == year && e.isReimbursed != true {
             switch e.kind {
             case .expense: totals[e.category, default: 0] += e.deduction(rules)
             case .mileage: mileage += e.deduction(rules)
@@ -194,8 +222,25 @@ final class TaxBook {
         return rows.sorted { $0.amount > $1.amount }
     }
 
+    /// Deductible business miles.
     func miles(_ year: Int) -> Double {
-        entries.filter { $0.year == year && $0.kind == .mileage }.reduce(0) { $0 + $1.amount }
+        entries.filter { $0.year == year && $0.kind == .mileage && $0.isReimbursed != true }.reduce(0) { $0 + $1.amount }
+    }
+
+    /// Mileage records, newest first.
+    var trips: [TaxEntry] {
+        entries.filter { $0.kind == .mileage }.sorted { $0.date > $1.date }
+    }
+
+    /// Expense records, newest first.
+    var expenses: [TaxEntry] {
+        entries.filter { $0.kind == .expense }.sorted { $0.date > $1.date }
+    }
+
+    /// Places used before, most recent first.
+    var recentPlaces: [TripPlace] {
+        var seen = Set<String>()
+        return trips.compactMap(\.trip).flatMap { [$0.end, $0.start] }.filter { seen.insert($0.text).inserted }
     }
 
     // MARK: - Estimates
@@ -235,6 +280,11 @@ final class TaxBook {
     }
 
     // MARK: - Changes
+
+    func setTripUnderway(_ trip: StartedTrip?) {
+        tripUnderway = trip
+        save()
+    }
 
     func save(_ entry: TaxEntry) {
         if let i = entries.firstIndex(where: { $0.id == entry.id }) { entries[i] = entry } else { entries.append(entry) }
@@ -280,8 +330,10 @@ final class TaxBook {
         for e in entries(in: year).reversed() {
             let amount = e.kind == .mileage ? "" : money(e.amount)
             let miles = e.kind == .mileage ? String(format: "%.1f", e.amount) : ""
-            let category = e.kind == .expense ? e.category.title : (e.kind == .mileage ? "Car & Truck (mileage)" : "")
-            lines.append([date.string(from: e.date), e.kind.title, field(category), field(e.note), amount, miles,
+            let category = e.kind == .expense ? e.category.title + (e.isReimbursed == true ? " (reimbursed, not deductible)" : "")
+                : (e.kind == .mileage ? (e.isReimbursed == true ? "Reimbursed mileage (not deductible)" : "Car & Truck (mileage)") : "")
+            let description = [e.trip?.summary, e.merchant, e.note].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ": ")
+            lines.append([date.string(from: e.date), e.kind.title, field(category), field(description), amount, miles,
                           e.kind == .income ? "" : money(e.deduction(rules))].joined(separator: ","))
         }
         for p in payments(in: year).reversed() {
@@ -310,6 +362,7 @@ final class TaxBook {
             entries = saved.entries
             payments = saved.payments
             profile = saved.profile
+            tripUnderway = saved.tripUnderway
         } catch {
             lastError = "Your tax records couldn't be read."
         }
@@ -317,7 +370,7 @@ final class TaxBook {
 
     private func save() {
         do {
-            let data = try JSONEncoder().encode(Saved(entries: entries, payments: payments, profile: profile))
+            let data = try JSONEncoder().encode(Saved(entries: entries, payments: payments, profile: profile, tripUnderway: tripUnderway))
             try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
         } catch {
             lastError = "Your change couldn't be saved. Check that the iPhone has free space."
@@ -334,20 +387,46 @@ final class TaxBook {
         entries = [
             TaxEntry(kind: .income, date: day(1, 20), amount: 6_500, note: "Website redesign — Lopez Bakery"),
             TaxEntry(kind: .income, date: day(3, 2), amount: 4_200, note: "Monthly retainer — Harbor Dental"),
-            TaxEntry(kind: .income, date: day(5, 14), amount: 9_800, note: "App prototype — Northwind"),
+            TaxEntry(kind: .income, date: day(5, 14), amount: 9_800, note: "App prototype — Brightside Gym"),
             TaxEntry(kind: .income, date: day(8, 3), amount: 7_250, note: "Brand kit — Fern & Co"),
             TaxEntry(kind: .income, date: day(10, 21), amount: 11_400, note: "E-commerce build — Tidewater Goods"),
             TaxEntry(kind: .expense, date: day(1, 5), amount: 599, category: .software, note: "Design tools, yearly"),
             TaxEntry(kind: .expense, date: day(2, 11), amount: 1_299, category: .office, note: "Monitor"),
-            TaxEntry(kind: .expense, date: day(4, 18), amount: 86.40, category: .meals, note: "Client lunch"),
+            TaxEntry(kind: .expense, date: day(4, 18), amount: 86.40, category: .meals, note: "Client lunch", merchant: "Corner Table Kitchen"),
             TaxEntry(kind: .expense, date: day(6, 30), amount: 420, category: .insurance, note: "Liability insurance"),
             TaxEntry(kind: .expense, date: day(9, 9), amount: 75, category: .phone, note: "Phone, business share"),
             TaxEntry(kind: .mileage, date: day(3, 2), amount: 38, note: "Harbor Dental kickoff"),
             TaxEntry(kind: .mileage, date: day(8, 3), amount: 52.5, note: "Fern & Co photo shoot"),
         ]
+        let office = TripPlace(name: "Office", address: "1 Ferry Building, San Francisco, CA 94111", latitude: 37.7955, longitude: -122.3937)
+        let oakland = TripPlace(name: "Oakland City Hall", address: "1 Frank H Ogawa Plaza, Oakland, CA 94612", latitude: 37.8053, longitude: -122.2727)
+        let airport = TripPlace(name: "San Francisco International Airport", address: "San Francisco, CA 94128", latitude: 37.6152, longitude: -122.3899)
+        let berkeley = TripPlace(name: "Downtown Berkeley", address: "2180 Milvia St, Berkeley, CA 94704", latitude: 37.8695, longitude: -122.2706)
+        func trip(_ m: Int, _ d: Int, _ from: TripPlace, _ to: TripPlace, _ oneWay: Double, round: Bool, _ note: String, reimbursed: Bool = true) -> TaxEntry {
+            TaxEntry(kind: .mileage, date: day(m, d), amount: oneWay * (round ? 2 : 1), note: note,
+                     trip: Trip(start: from, end: to, isRoundTrip: round, oneWayMiles: oneWay), isReimbursed: reimbursed)
+        }
+        entries += [
+            trip(12, 21, office, oakland, 10.5, round: true, "Permit meeting"),
+            trip(12, 17, office, airport, 14.6, round: false, "Flight to client workshop"),
+            trip(12, 9, office, berkeley, 13.4, round: true, "Print shop proofs"),
+            trip(12, 3, office, oakland, 10.5, round: true, "Plan review"),
+            trip(11, 18, office, berkeley, 13.4, round: true, "Supplier meeting"),
+        ]
+        func expense(_ m: Int, _ d: Int, _ amount: Double, _ category: ExpenseCategory, _ merchant: String, _ note: String) -> TaxEntry {
+            TaxEntry(kind: .expense, date: day(m, d), amount: amount, category: category, note: note, merchant: merchant, isReimbursed: true)
+        }
+        entries += [
+            expense(12, 22, 48.60, .supplies, "Paper Crane Supply", "Presentation boards"),
+            expense(12, 20, 71.76, .meals, "Corner Table Kitchen", "Lunch with Fern & Co"),
+            expense(12, 17, 214.40, .travel, "Bayview Hotel", "Client workshop, one night"),
+            expense(12, 9, 132.25, .advertising, "Milvia Print Shop", "Brochure proofs"),
+            expense(11, 18, 36.90, .supplies, "Paper Crane Supply", "Sample materials"),
+        ]
         payments = [
             TaxPayment(year: year, quarter: 1, date: day(4, 14), amount: 1_800, note: "IRS Direct Pay"),
             TaxPayment(year: year, quarter: 2, date: day(6, 12), amount: 2_400, note: "IRS Direct Pay"),
+            TaxPayment(year: year, quarter: 3, date: day(9, 10), amount: 1_650, note: "IRS Direct Pay"),
         ]
         save()
     }

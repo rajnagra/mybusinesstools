@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Adds or edits one income, expense or mileage record.
+/// Adds or edits one income or expense record. Mileage has its own editor, `TripEditor`.
 struct TaxEntryEditor: View {
     @Environment(TaxBook.self) private var book
     @Environment(ScanLibrary.self) private var library
@@ -10,33 +10,42 @@ struct TaxEntryEditor: View {
     @State private var amountText: String
     @State private var confirmDelete = false
     @FocusState private var amountFocused: Bool
+    @State private var merchant: String
+    @State private var isReimbursed: Bool
+    @State private var source: ReceiptSource?
     private let isNew: Bool
+    private let allowsIncome: Bool
 
-    init(entry: TaxEntry) {
+    init(entry: TaxEntry, allowsIncome: Bool = true) {
+        self.allowsIncome = allowsIncome
+        _merchant = State(initialValue: entry.merchant ?? "")
+        _isReimbursed = State(initialValue: entry.isReimbursed ?? false)
         _entry = State(initialValue: entry)
         _amountText = State(initialValue: entry.amount == 0 ? "" : entry.amount.formatted(.number.precision(.fractionLength(0...2)).grouping(.never)))
         isNew = entry.amount == 0
     }
 
-    private var amount: Double { parseAmount(amountText) ?? 0 }
-    private var rules: TaxYearRules { .forYear(entry.year) }
+    /// To the cent, so report totals match the amounts listed.
+    private var amount: Double { ((parseAmount(amountText) ?? 0) * 100 + 1e-6).rounded() / 100 }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Picker("Type", selection: $entry.kind) {
-                        ForEach(EntryKind.allCases) { Text($0.title).tag($0) }
+                if allowsIncome {
+                    Section {
+                        Picker("Type", selection: $entry.kind) {
+                            ForEach([EntryKind.income, .expense]) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
                     }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
                 }
 
                 Section {
                     HStack {
-                        Text(entry.kind == .mileage ? "Miles" : "Amount")
-                        TextField(entry.kind == .mileage ? "0" : "$0.00", text: $amountText)
+                        Text("Amount")
+                        TextField("$0.00", text: $amountText)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .font(.body.monospacedDigit())
@@ -46,28 +55,39 @@ struct TaxEntryEditor: View {
                     .onTapGesture { amountFocused = true }
                     DatePicker("Date", selection: $entry.date, displayedComponents: .date)
                     if entry.kind == .expense {
+                        TextField("Merchant", text: $merchant)
                         Picker("Category", selection: $entry.category) {
                             ForEach(ExpenseCategory.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
                         }
                     }
                     TextField(placeholder, text: $entry.note, axis: .vertical)
+                    if entry.kind == .expense {
+                        Picker("Use For", selection: $isReimbursed) {
+                            Text("Reimbursement").tag(true)
+                            Text("Tax Write-off").tag(false)
+                        }
+                    }
                 } footer: {
                     if let deductionNote { Text(deductionNote) }
                 }
 
                 if entry.kind == .expense {
-                    Section {
-                        Picker("Receipt", selection: $entry.receiptID) {
-                            Text("None").tag(UUID?.none)
-                            ForEach(library.docs) { Text($0.name).tag(UUID?.some($0.id)) }
+                    Section("Receipt") {
+                        if let id = entry.receiptID, let doc = library.doc(id) {
+                            NavigationLink { ScanDetailView(id: id) } label: { ScanRow(doc: doc) }
+                            Button("Remove from Expense", role: .destructive) { entry.receiptID = nil }
+                        } else {
+                            ReceiptSourceButtons(source: $source)
+                            if !library.docs.isEmpty {
+                                Picker(selection: $entry.receiptID) {
+                                    Text("None").tag(UUID?.none)
+                                    ForEach(library.docs) { Text($0.name).tag(UUID?.some($0.id)) }
+                                } label: {
+                                    Label("Choose from Scans", systemImage: "doc.on.doc")
+                                }
+                                .pickerStyle(.navigationLink)
+                            }
                         }
-                        if let id = entry.receiptID, library.doc(id) != nil {
-                            NavigationLink("View Receipt") { ScanDetailView(id: id) }
-                        }
-                    } footer: {
-                        Text(library.docs.isEmpty
-                             ? "Scan a receipt in the Scans tab, then attach it here."
-                             : "Attach a receipt from your Scans so it's on hand if you're ever asked.")
                     }
                 }
 
@@ -77,6 +97,7 @@ struct TaxEntryEditor: View {
                     }
                 }
             }
+            .receiptCapture($source, name: { TaxEntry.receiptName(merchant: merchant, date: entry.date) }) { entry.receiptID = $0.id }
             .onAppear { if isNew { amountFocused = true } }
             .navigationTitle(isNew ? "New \(entry.kind.title)" : entry.kind.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -84,8 +105,7 @@ struct TaxEntryEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        entry.amount = amount
-                        book.save(entry)
+                        save()
                         dismiss()
                     }
                     .disabled(amount <= 0)
@@ -102,31 +122,25 @@ struct TaxEntryEditor: View {
         }
     }
 
+    private func save() {
+        entry.amount = amount
+        let isExpense = entry.kind == .expense
+        let name = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
+        entry.merchant = isExpense && !name.isEmpty ? name : nil
+        entry.isReimbursed = isExpense ? isReimbursed : nil
+        if isExpense && isNew && !allowsIncome { UserDefaults.standard.set(isReimbursed, forKey: "expenseReimbursed") }
+        book.save(entry)
+    }
+
     private var placeholder: String {
-        switch entry.kind {
-        case .income: "Client or description"
-        case .expense: "What it was for"
-        case .mileage: "Where you went and why"
-        }
+        entry.kind == .income ? "Client or description" : "What it was for"
     }
 
     private var deductionNote: String? {
-        guard amount > 0 else {
-            return entry.kind == .mileage ? "Business trips only. Commuting to a regular workplace doesn't count." : nil
-        }
-        switch entry.kind {
-        case .income:
-            return nil
-        case .expense:
-            let deductible = amount * entry.category.deductibleShare
-            return entry.category == .meals ? "Deductible: \(deductible.dollars) (business meals are 50% deductible)." : "Deductible: \(deductible.dollars)."
-        case .mileage:
-            let rate = rules.mileageRate(on: entry.date)
-            let cents = (rate * 100).formatted(.number.precision(.fractionLength(0...1)))
-            return rules.mileageAnnounced
-                ? "Deductible: \((amount * rate).dollars) at the IRS rate of \(cents)¢ a mile."
-                : "Deductible: about \((amount * rate).dollars). The IRS hasn't announced the \(String(rules.year)) mileage rate yet, so this uses the last rate, \(cents)¢ a mile, and will update when the app does."
-        }
+        guard amount > 0, entry.kind == .expense else { return nil }
+        if isReimbursed { return "Reimbursed expenses aren't counted as write-offs." }
+        let deductible = (amount * entry.category.deductibleShare).dollars
+        return entry.category == .meals ? "Deductible: \(deductible) (business meals are 50% deductible)." : "Deductible: \(deductible)."
     }
 }
 

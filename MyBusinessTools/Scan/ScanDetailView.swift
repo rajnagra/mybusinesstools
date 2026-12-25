@@ -88,7 +88,7 @@ struct ScanDetailView: View {
         } message: {
             Text("The PDF is removed from this iPhone. Copies you've shared aren't affected.")
         }
-        .alert("Business Tools", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+        .alert("My Business Tools", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(message ?? "")
@@ -201,7 +201,7 @@ private struct PasswordShareView: View {
                     Text(problem ?? "The copy you share is encrypted. Anyone opening it needs this password, so send the password separately, for example by phone or text, not in the same email.")
                 }
                 Section {
-                    Text("Your copy in Business Tools stays unlocked. The password isn't saved anywhere.")
+                    Text("Your copy in My Business Tools stays unlocked. The password isn't saved anywhere.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

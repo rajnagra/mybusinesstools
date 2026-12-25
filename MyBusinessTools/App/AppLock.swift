@@ -79,7 +79,7 @@ struct LockOverlay: View {
                     Image(systemName: "lock.fill")
                         .font(.system(size: 54))
                         .foregroundStyle(.tint)
-                    Text("Business Tools is locked").font(.title3.bold())
+                    Text("My Business Tools is locked").font(.title3.bold())
                     if phase == .active {
                         Button("Unlock with \(lock.methodName)") { lock.unlockIfNeeded() }
                             .buttonStyle(.borderedProminent)

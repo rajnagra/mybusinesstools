@@ -58,7 +58,7 @@ enum PDFBuilder {
             let data = NSMutableData()
             guard let consumer = CGDataConsumer(data: data as CFMutableData),
                   let context = CGContext(consumer: consumer, mediaBox: nil,
-                                          [kCGPDFContextCreator: "Business Tools"] as CFDictionary) else { return Data() }
+                                          [kCGPDFContextCreator: "My Business Tools"] as CFDictionary) else { return Data() }
             for (image, lines) in pages {
                 let height = pageWidth * CGFloat(image.height) / CGFloat(max(image.width, 1))
                 var bounds = CGRect(x: 0, y: 0, width: pageWidth, height: height)

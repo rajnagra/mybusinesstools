@@ -39,15 +39,18 @@ struct RootView: View {
             ScansView()
                 .tabItem { Label("Scans", systemImage: "doc.viewfinder") }
                 .tag(0)
+            ExpensesView()
+                .tabItem { Label("Expenses", systemImage: "creditcard") }
+                .tag(1)
+            MileageView()
+                .tabItem { Label("Mileage", systemImage: "car") }
+                .tag(2)
             TaxesView()
                 .tabItem { Label("Taxes", systemImage: "dollarsign.circle") }
-                .tag(1)
-            NearbyChatView()
-                .tabItem { Label("Nearby Chat", systemImage: "bubble.left.and.bubble.right") }
-                .tag(2)
+                .tag(3)
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
-                .tag(3)
+                .tag(4)
         }
     }
 
