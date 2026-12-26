@@ -66,26 +66,50 @@ final class AppLock {
     }
 }
 
-/// Covers the app while it's locked, and in the app switcher when the lock is on.
-struct LockOverlay: View {
-    let phase: ScenePhase
+/// Covers the app while it's locked, and in the app switcher when the lock is on. It has its own
+/// window, so it also covers sheets and alerts.
+@MainActor
+final class LockCover {
+    private var window: UIWindow?
+
+    func show(_ isShown: Bool, lock: AppLock, recorder: MeetingRecorder) {
+        guard isShown else {
+            window?.isHidden = true
+            window = nil
+            return
+        }
+        guard window == nil else { return }
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
+            // Still launching: try again as soon as there's a screen to cover.
+            Task { if lock.isLocked { show(true, lock: lock, recorder: recorder) } }
+            return
+        }
+        scene.windows.forEach { $0.endEditing(true) }
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = .alert + 1
+        window.rootViewController = UIHostingController(rootView: LockScreen().environment(lock).environment(recorder))
+        window.isHidden = false
+        self.window = window
+    }
+}
+
+private struct LockScreen: View {
     @Environment(AppLock.self) private var lock
+    @Environment(MeetingRecorder.self) private var recorder
 
     var body: some View {
-        if lock.isLocked || (lock.isEnabled && phase != .active) {
-            ZStack {
-                Rectangle().fill(.background).ignoresSafeArea()
-                VStack(spacing: 16) {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 54))
-                        .foregroundStyle(.tint)
-                    Text("My Business Tools is locked").font(.title3.bold())
-                    if phase == .active {
-                        Button("Unlock with \(lock.methodName)") { lock.unlockIfNeeded() }
-                            .buttonStyle(.borderedProminent)
-                    }
-                }
+        VStack(spacing: 16) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: 54))
+                .foregroundStyle(.tint)
+            Text("My Business Tools is locked").font(.title3.bold())
+            if recorder.isActive, !recorder.isPaused {
+                Label("Recording a meeting", systemImage: "record.circle").foregroundStyle(.red)
             }
+            Button("Unlock with \(lock.methodName)") { lock.unlockIfNeeded() }
+                .buttonStyle(.borderedProminent)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.background)
     }
 }

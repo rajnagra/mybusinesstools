@@ -35,6 +35,7 @@ struct ScansView: View {
                 if library.docs.isEmpty { empty } else { list }
             }
             .navigationTitle("Scans")
+            .settingsButton()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { addMenu }
             }

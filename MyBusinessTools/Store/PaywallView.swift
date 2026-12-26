@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What My Business Tools Pro includes, shown on the paywall and next to locked actions.
 enum ProFeature: CaseIterable, Identifiable {
-    case taxes, reports, searchable, password, pages, quality
+    case taxes, reports, meetings, searchable, password, pages, quality
 
     var id: Self { self }
 
@@ -10,6 +10,7 @@ enum ProFeature: CaseIterable, Identifiable {
         switch self {
         case .taxes: "Quarterly Tax Estimates"
         case .reports: "Expense & Mileage Reports"
+        case .meetings: "Meeting Transcripts & Summaries"
         case .searchable: "Searchable Text"
         case .password: "Password-Protected PDFs"
         case .pages: "Edit & Combine Pages"
@@ -21,6 +22,7 @@ enum ProFeature: CaseIterable, Identifiable {
         switch self {
         case .taxes: "See how much to set aside, what each quarterly payment should be and when it's due. Track payments and export a spreadsheet for your accountant."
         case .reports: "Export or email one report with your expenses, receipts and trips, as a PDF or Excel file."
+        case .meetings: "Turn recordings into text, get a summary with action items, and send notes as a PDF. Transcripts need iOS 26, and summaries need Apple Intelligence."
         case .searchable: "Every scan gets a hidden text layer, so you can search your documents, find words inside a PDF, and copy text out."
         case .password: "Share a locked copy that can't be opened, printed or edited without the password you choose."
         case .pages: "Reorder, rotate and delete pages, and combine documents into one PDF."
@@ -32,6 +34,7 @@ enum ProFeature: CaseIterable, Identifiable {
         switch self {
         case .taxes: "dollarsign.circle.fill"
         case .reports: "list.clipboard.fill"
+        case .meetings: "waveform"
         case .searchable: "text.magnifyingglass"
         case .password: "lock.doc.fill"
         case .pages: "rectangle.stack.fill"
@@ -68,7 +71,7 @@ struct PaywallView: View {
                     .padding(16)
                     .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-                    Text("Scanning, your document library, receipts, income, expense and mileage tracking, and Face ID lock are always free.")
+                    Text("Scanning, your document library, receipts, income, expense and mileage tracking, typed notes, meeting recording, and Face ID lock are always free.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)

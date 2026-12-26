@@ -77,6 +77,7 @@ struct TaxesView: View {
                 }
             }
             .navigationTitle("Taxes")
+            .settingsButton()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { yearMenu }
                 ToolbarItem(placement: .topBarTrailing) { addMenu }

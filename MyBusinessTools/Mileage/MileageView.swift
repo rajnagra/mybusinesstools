@@ -72,6 +72,7 @@ struct MileageView: View {
                 }
             }
             .navigationTitle("Mileage")
+            .settingsButton()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { sheet = .trip(newTrip()) } label: { Label("Add Trip", systemImage: "plus") }

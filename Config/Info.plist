@@ -2,18 +2,41 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Audio Recording</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.audio</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>My Business Tools uses the camera to scan documents into PDFs. Scans stay on your iPhone.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>My Business Tools uses Face ID to lock your scanned documents.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>My Business Tools uses your location to tag where a business trip starts and ends and to find places near you. It's never used in the background.</string>
+	<string>My Business Tools uses Face ID to lock your documents, records and notes.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict>
 		<key>TagTrip</key>
 		<string>Your exact location is needed to tag the address where a trip starts or ends.</string>
 	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>My Business Tools uses your location to tag where a business trip starts and ends and to find places near you. It's never used in the background.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>My Business Tools uses the microphone to record meetings when you choose to. Recordings stay on your iPhone.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 </dict>
 </plist>

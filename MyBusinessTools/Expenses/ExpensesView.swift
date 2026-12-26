@@ -78,6 +78,7 @@ struct ExpensesView: View {
                 }
             }
             .navigationTitle("Expenses")
+            .settingsButton()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {

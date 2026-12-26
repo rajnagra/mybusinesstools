@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(Store.self) private var store
     @Environment(AppLock.self) private var lock
     @AppStorage("scanQuality") private var qualityRaw = ScanQuality.standard.rawValue
+    @Environment(\.dismiss) private var dismiss
     @State private var showPaywall = false
 
     var body: some View {
@@ -50,13 +51,14 @@ struct SettingsView: View {
                 } header: {
                     Text("Security")
                 } footer: {
-                    Text("Locks My Business Tools whenever you leave it and hides your documents in the app switcher.")
+                    Text("Locks My Business Tools whenever you leave it and hides what's on screen in the app switcher. A meeting you're recording keeps recording.")
                 }
 
                 Section("Privacy") {
                     info("iphone", "Scans are stored only on this iPhone, encrypted by iOS whenever it's locked. They aren't uploaded anywhere.")
                     info("dollarsign.circle", "Income, expenses, mileage and tax estimates are stored only on this iPhone, encrypted whenever it's locked, and worked out on the iPhone.")
                     info("text.viewfinder", "Reading text from scans happens on the iPhone, not on a server.")
+                    info("mic", "Meeting notes, recordings and transcripts are stored only on this iPhone. Transcripts and summaries are made on the iPhone, not on a server. The microphone is used only while you're recording a meeting.")
                     info("map", "Trips are stored only on this iPhone. Your location is used only while you're tagging or choosing a place, never in the background. Addresses, maps and driving distances come from Apple Maps, which is sent the places you look up.")
                     info("chart.bar.xaxis", "No ads, no tracking and no analytics.")
                 }
@@ -70,6 +72,8 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .sheet(isPresented: $showPaywall) { PaywallView() }
             .alert("Purchase", isPresented: Binding(get: { store.errorMessage != nil && !showPaywall }, set: { if !$0 { store.errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
@@ -106,5 +110,24 @@ struct SettingsView: View {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
         return "\(v) (\(b))"
+    }
+}
+
+extension View {
+    /// Adds the gear that opens Settings.
+    func settingsButton() -> some View { modifier(SettingsButton()) }
+}
+
+private struct SettingsButton: ViewModifier {
+    @State private var isOpen = false
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { isOpen = true } label: { Label("Settings", systemImage: "gearshape") }
+                }
+            }
+            .sheet(isPresented: $isOpen) { SettingsView() }
     }
 }

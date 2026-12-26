@@ -6,15 +6,15 @@ Expenses, Mileage & PDF Scans
 
 ## Promotional text (170 characters max)
 
-Scan receipts, track expenses and miles, and send one expense report as a PDF or Excel file. See what to set aside for taxes, too. No subscription.
+New: record meetings and get a transcript, summary and to-do list, made on your iPhone. Plus receipts, expenses, miles and taxes in one app. No subscription.
 
 ## Keywords (100 characters max)
 
-scanner,receipt,report,document,invoice,tracker,miles,trip,log,reimbursement,1099,tax,income
+receipt,scanner,meeting,notes,transcribe,recorder,invoice,tracker,miles,reimbursement,1099,tax,log
 
 ## Description (4,000 characters max)
 
-The paperwork side of working for yourself, in one private app. Scan receipts and documents to PDF, track expenses and business miles, get paid back with one tidy report, and see what to set aside for taxes.
+The paperwork side of working for yourself, in one private app. Scan receipts and documents to PDF, track expenses and business miles, get paid back with one tidy report, keep notes from your meetings, and see what to set aside for taxes.
 
 No account. No ads. No subscription. Your documents and records stay on your iPhone.
 
@@ -36,6 +36,12 @@ TRACK YOUR MILEAGE
 • Use the IRS mileage rate, or the rate you've agreed with whoever pays you back.
 • Keep trips you're reimbursed for apart from trips you write off.
 
+MEETING NOTES
+• Type notes with the date, who was there, and a checklist of action items.
+• Record a meeting and play it back. Recording carries on if you lock the phone or use another app.
+• The app asks you to confirm that everyone has agreed before each recording, and shows a red bar while it's recording.
+• Bring in recordings from Voice Memos and other apps.
+
 SEE YOUR YEAR
 • Record income when you're paid.
 • See your write-offs grouped by category, including business miles.
@@ -44,14 +50,15 @@ SEE YOUR YEAR
 PRIVATE BY DESIGN
 • Lock the app with Face ID, Touch ID or your passcode.
 • Your location is never tracked in the background.
-• Addresses, maps and driving distances come from Apple Maps. Everything else is worked out on your iPhone.
+• Addresses, maps and driving distances come from Apple Maps. Everything else, including meeting transcripts and summaries, is worked out on your iPhone.
 • No tracking and no analytics.
 
 MY BUSINESS TOOLS PRO
-Scanning, receipts, mileage, income and expense tracking, and the app lock are free. Pro is an optional one-time purchase that adds:
+Scanning, receipts, mileage, income and expense tracking, typed notes, meeting recording, and the app lock are free. Pro is an optional one-time purchase that adds:
 • Quarterly tax estimates: how much to set aside, a suggested amount for each quarterly payment, and when it's due.
 • Payment tracking, and a spreadsheet export for your accountant.
 • Expense reports: export or email your expenses and mileage together, as a PDF, an Excel file or both. The PDF ends with your receipts, numbered to match the list.
+• Meeting transcripts and summaries: turn a recording into text, then into a short summary with decisions, action items and open questions. Send your notes as a PDF.
 • Searchable text: find documents by the words inside them, and copy text out.
 • Password-protected PDFs for sharing sensitive documents.
 • Page editing: reorder, rotate and delete pages, and combine documents.
@@ -59,5 +66,15 @@ Scanning, receipts, mileage, income and expense tracking, and the app lock are f
 
 Try every Pro feature free for 7 days. The trial doesn't renew and there's nothing to cancel. Some screenshots show Pro features.
 
+ABOUT TRANSCRIPTS AND SUMMARIES
+Transcripts need iOS 26 or later on a supported iPhone. Summaries also need Apple Intelligence turned on. They can miss things or get them wrong, so check them against the recording. Recording laws differ from place to place, and you're responsible for getting everyone's permission.
+
 ABOUT TAX ESTIMATES
 Estimates are for US federal taxes for self-employed people, plus a state rate you enter yourself. They are estimates only, not tax advice. Check with a tax professional before filing. My Business Tools is not affiliated with the IRS or any government agency.
+
+## What's New in version 1.1
+
+• New Notes tab: type meeting notes with attendees and action items, or record a meeting and play it back.
+• Pro: turn a recording into a transcript and a summary with decisions, action items and open questions, all on your iPhone, and send your notes as a PDF.
+• Settings moved to the gear button at the top of each tab.
+• The app lock now also covers any window left open when you leave the app.
