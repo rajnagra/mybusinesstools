@@ -37,23 +37,44 @@ struct DocumentCamera: UIViewControllerRepresentable {
     }
 }
 
-/// Shows a PDF with zooming and page scrolling.
+/// Shows a PDF with zooming, page scrolling and, when allowed, the system find bar.
 struct PDFKitView: UIViewRepresentable {
     let document: PDFDocument
+    var canFind = false
+    /// Set to true to open the find bar; goes back to false once it's open.
+    @Binding var isFinding: Bool
 
     func makeUIView(context: Context) -> PDFView {
-        let view = PDFView()
+        let view = RoomyPDFView()
         view.autoScales = true
         view.displayMode = .singlePageContinuous
         view.displayDirection = .vertical
         view.pageShadowsEnabled = true
         view.backgroundColor = .secondarySystemBackground
         view.document = document
+        view.isFindInteractionEnabled = canFind
         return view
     }
 
     func updateUIView(_ view: PDFView, context: Context) {
         if view.document !== document { view.document = document }
+        if view.isFindInteractionEnabled != canFind { view.isFindInteractionEnabled = canFind }
+        guard isFinding else { return }
+        // Wait for the menu that asked for it to close, or the find bar can't take the keyboard.
+        DispatchQueue.main.async {
+            isFinding = false
+            view.findInteraction.presentFindNavigator(showingReplace: false)
+        }
+    }
+}
+
+/// PDFView puts a search match right at the top edge, where it's cut off. This leaves room above it.
+private final class RoomyPDFView: PDFView {
+    // The find bar scrolls to each match with this.
+    override func go(to rect: CGRect, on page: PDFPage) {
+        guard !bounds.insetBy(dx: 0, dy: 40).contains(convert(rect, from: page)) else { return }
+        let room = bounds.height / 4 / scaleFactor
+        go(to: PDFDestination(page: page, at: CGPoint(x: kPDFDestinationUnspecifiedValue, y: rect.maxY + room)))
     }
 }
 

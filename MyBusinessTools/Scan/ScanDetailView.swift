@@ -6,7 +6,7 @@ struct SharedFile: Identifiable {
     let url: URL
 }
 
-/// One document: view it, share it, and (with Pro) lock, edit, combine or make it searchable.
+/// One document: view it, share it, and (with Pro) search, lock, edit, combine or make it searchable.
 struct ScanDetailView: View {
     let id: UUID
 
@@ -26,14 +26,15 @@ struct ScanDetailView: View {
     @State private var working: String?
     @State private var message: String?
     @State private var paywall = false
+    @State private var isFinding = false
 
     private var doc: ScanDoc? { library.doc(id) }
 
     var body: some View {
         Group {
             if let doc, let document {
-                PDFKitView(document: document)
-                    .ignoresSafeArea(edges: .bottom)
+                PDFKitView(document: document, canFind: store.isPro && doc.isSearchable, isFinding: $isFinding)
+                    .ignoresSafeArea(.container, edges: .bottom)
                     .safeAreaInset(edge: .bottom) { infoBar(doc) }
             } else if doc == nil {
                 ContentUnavailableView("Document Deleted", systemImage: "doc")
@@ -117,6 +118,9 @@ struct ScanDetailView: View {
                 renaming = true
             } label: { Label("Rename", systemImage: "pencil") }
             Section("Pro") {
+                if doc.isSearchable {
+                    Button { pro { isFinding = true } } label: { Label("Find in Document", systemImage: "doc.text.magnifyingglass") }
+                }
                 Button { pro { askPassword = true } } label: { Label("Share with Password", systemImage: "lock.doc") }
                 Button { pro { editPages = true } } label: { Label("Edit Pages", systemImage: "rectangle.stack") }
                 Button { pro { combining = true } } label: { Label("Add Pages from Another Scan", systemImage: "doc.on.doc") }

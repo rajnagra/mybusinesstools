@@ -14,12 +14,12 @@ receipt,scanner,meeting,notes,transcribe,recorder,invoice,tracker,miles,reimburs
 
 ## Description (4,000 characters max)
 
-The paperwork side of working for yourself, in one private app. Scan receipts and documents to PDF, track expenses and business miles, get paid back with one tidy report, keep notes from your meetings, and see what to set aside for taxes.
+Scan receipts and documents to PDF, track expenses and business miles, keep notes from your meetings, and see what to set aside for taxes.
 
 No account. No ads. No subscription. Your documents and records stay on your iPhone.
 
 SCAN TO PDF
-• Scan receipts, invoices, contracts and forms with your camera. Pages are straightened and cropped automatically.
+• Scan receipts, invoices, etc. with your camera. Pages are straightened and cropped automatically.
 • Make PDFs from photos, or import PDFs you already have.
 • Name, find and share your documents from one library.
 
@@ -45,7 +45,7 @@ MEETING NOTES
 SEE YOUR YEAR
 • Record income when you're paid.
 • See your write-offs grouped by category, including business miles.
-• See your income, write-offs and net profit for the year at a glance.
+• See your income, write-offs and net profit for the year at a glance, and when your next quarterly tax payment is due.
 
 PRIVATE BY DESIGN
 • Lock the app with Face ID, Touch ID or your passcode.
@@ -55,11 +55,11 @@ PRIVATE BY DESIGN
 
 MY BUSINESS TOOLS PRO
 Scanning, receipts, mileage, income and expense tracking, typed notes, meeting recording, and the app lock are free. Pro is an optional one-time purchase that adds:
-• Quarterly tax estimates: how much to set aside, a suggested amount for each quarterly payment, and when it's due.
+• Quarterly tax estimates: how much to set aside, and a suggested amount for each quarterly payment.
 • Payment tracking, and a spreadsheet export for your accountant.
 • Expense reports: export or email your expenses and mileage together, as a PDF, an Excel file or both. The PDF ends with your receipts, numbered to match the list.
 • Meeting transcripts and summaries: turn a recording into text, then into a short summary with decisions, action items and open questions. Send your notes as a PDF.
-• Searchable text: find documents by the words inside them, and copy text out.
+• Searchable text: find documents by the words inside them, find words within a document, and copy text out.
 • Password-protected PDFs for sharing sensitive documents.
 • Page editing: reorder, rotate and delete pages, and combine documents.
 • File size control: small files for email or high detail for fine print.

@@ -20,10 +20,10 @@ enum ProFeature: CaseIterable, Identifiable {
 
     var detail: String {
         switch self {
-        case .taxes: "See how much to set aside, what each quarterly payment should be and when it's due. Track payments and export a spreadsheet for your accountant."
+        case .taxes: "See how much to set aside and what each quarterly payment should be. Track what you've paid and export a spreadsheet for your accountant."
         case .reports: "Export or email one report with your expenses, receipts and trips, as a PDF or Excel file."
         case .meetings: "Turn recordings into text, get a summary with action items, and send notes as a PDF. Transcripts need iOS 26, and summaries need Apple Intelligence."
-        case .searchable: "Every scan gets a hidden text layer, so you can search your documents, find words inside a PDF, and copy text out."
+        case .searchable: "Every scan gets a hidden text layer, so you can search all your documents at once, find words inside one, and copy text out."
         case .password: "Share a locked copy that can't be opened, printed or edited without the password you choose."
         case .pages: "Reorder, rotate and delete pages, and combine documents into one PDF."
         case .quality: "Choose small files for email or high detail for fine print."
@@ -71,7 +71,7 @@ struct PaywallView: View {
                     .padding(16)
                     .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-                    Text("Scanning, your document library, receipts, income, expense and mileage tracking, typed notes, meeting recording, and Face ID lock are always free.")
+                    Text("Scanning, your document library, receipts, income, expense and mileage tracking, tax due dates, typed notes, meeting recording, and Face ID lock are always free.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
