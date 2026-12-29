@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What My Business Tools Pro includes, shown on the paywall and next to locked actions.
 enum ProFeature: CaseIterable, Identifiable {
-    case taxes, reports, meetings, searchable, password, pages, quality
+    case taxes, reports, meetings, contacts, searchable, password, pages, quality
 
     var id: Self { self }
 
@@ -11,6 +11,7 @@ enum ProFeature: CaseIterable, Identifiable {
         case .taxes: "Quarterly Tax Estimates"
         case .reports: "Expense & Mileage Reports"
         case .meetings: "Meeting Transcripts & Summaries"
+        case .contacts: "Contact Export"
         case .searchable: "Searchable Text"
         case .password: "Password-Protected PDFs"
         case .pages: "Edit & Combine Pages"
@@ -23,6 +24,7 @@ enum ProFeature: CaseIterable, Identifiable {
         case .taxes: "See how much to set aside and what each quarterly payment should be. Track what you've paid and export a spreadsheet for your accountant."
         case .reports: "Export or email one report with your expenses, receipts and trips, as a PDF or Excel file."
         case .meetings: "Turn recordings into text, get a summary with action items, and send notes as a PDF. Transcripts need iOS 26, and summaries need Apple Intelligence."
+        case .contacts: "Save your contacts as a spreadsheet or contact cards. Choose who and which details to include."
         case .searchable: "Every scan gets a hidden text layer, so you can search all your documents at once, find words inside one, and copy text out."
         case .password: "Share a locked copy that can't be opened, printed or edited without the password you choose."
         case .pages: "Reorder, rotate and delete pages, and combine documents into one PDF."
@@ -35,6 +37,7 @@ enum ProFeature: CaseIterable, Identifiable {
         case .taxes: "dollarsign.circle.fill"
         case .reports: "list.clipboard.fill"
         case .meetings: "waveform"
+        case .contacts: "person.crop.rectangle.stack.fill"
         case .searchable: "text.magnifyingglass"
         case .password: "lock.doc.fill"
         case .pages: "rectangle.stack.fill"

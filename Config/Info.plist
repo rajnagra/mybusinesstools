@@ -23,6 +23,8 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>My Business Tools uses the camera to scan documents into PDFs. Scans stay on your iPhone.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>My Business Tools reads your contacts so you can export them to a file. They stay on your iPhone unless you send the file to someone.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>My Business Tools uses Face ID to lock your documents, records and notes.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>

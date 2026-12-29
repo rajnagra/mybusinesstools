@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Purchase status, scan settings, the app lock, and how privacy and security work.
+/// Occasional tools, purchase status, scan settings, the app lock, and how privacy and security work.
 struct SettingsView: View {
     @Environment(Store.self) private var store
     @Environment(AppLock.self) private var lock
@@ -11,6 +11,10 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section("Tools") {
+                    NavigationLink { ContactExportView() } label: { Label("Export Contacts", systemImage: "person.crop.rectangle.stack") }
+                }
+
                 Section("My Business Tools Pro") {
                     HStack {
                         Text("Status")
@@ -60,6 +64,7 @@ struct SettingsView: View {
                     info("text.viewfinder", "Reading text from scans happens on the iPhone, not on a server.")
                     info("mic", "Meeting notes, recordings and transcripts are stored only on this iPhone. Transcripts and summaries are made on the iPhone, not on a server. The microphone is used only while you're recording a meeting.")
                     info("map", "Trips are stored only on this iPhone. Your location is used only while you're tagging or choosing a place, never in the background. Addresses, maps and driving distances come from Apple Maps, which is sent the places you look up.")
+                    info("person.crop.circle", "Your contacts are read only when you open Export Contacts, and never changed. They aren't uploaded anywhere. The file goes only where you send it.")
                     info("chart.bar.xaxis", "No ads, no tracking and no analytics.")
                 }
 

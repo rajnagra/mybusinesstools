@@ -59,6 +59,7 @@ Scanning, receipts, mileage, income and expense tracking, typed notes, meeting r
 • Payment tracking, and a spreadsheet export for your accountant.
 • Expense reports: export or email your expenses and mileage together, as a PDF, an Excel file or both. The PDF ends with your receipts, numbered to match the list.
 • Meeting transcripts and summaries: turn a recording into text, then into a short summary with decisions, action items and open questions. Send your notes as a PDF.
+• Contact export: save your contacts as a CSV spreadsheet or contact cards, with the people and details you choose.
 • Searchable text: find documents by the words inside them, find words within a document, and copy text out.
 • Password-protected PDFs for sharing sensitive documents.
 • Page editing: reorder, rotate and delete pages, and combine documents.
@@ -76,5 +77,7 @@ Estimates are for US federal taxes for self-employed people, plus a state rate y
 
 • New Notes tab: type meeting notes with attendees and action items, or record a meeting and play it back.
 • Pro: turn a recording into a transcript and a summary with decisions, action items and open questions, all on your iPhone, and send your notes as a PDF.
+• Pro: export your contacts as a CSV spreadsheet or contact cards, from the gear button.
+• Pro: find words inside a scanned document.
 • Settings moved to the gear button at the top of each tab.
 • The app lock now also covers any window left open when you leave the app.
